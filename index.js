@@ -46,14 +46,15 @@
     5.- Detectar choque con barra + bloques
 */
 var myBall, myPaddle, myBox, myLives;
-var speedY = 5, speedX = 1.5;
+var intialYSpeed = 2.5, intialXSpeed = 1.5;
+var speedY = intialYSpeed, speedX = intialXSpeed, speedUp = 0.5;
 var positionYBall, positionXBall;
 var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
 
 var blockColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
 
-var firstTime, lives = 1, lostLives = 0;
+var firstTime, lives = 5, lostLives = 0;
 
 var controller = {
     key1: false,
@@ -103,6 +104,7 @@ function beginGame(){
                     positionXPaddle -= 5;
             }
             myPaddle.style.marginLeft = positionXPaddle+"px";
+
         }else if(lives == 0){
             lives--;
             let div = document.createElement("div");
@@ -144,7 +146,7 @@ function initialPosition(){
     myBox.style.marginTop = "40px";
 
     positionXBall = 240; // (500 - 20) / 2
-    positionYBall = 280;
+    positionYBall = 250;
     myBall.style.marginLeft = positionXBall+"px";
     myBall.style.marginTop = positionYBall+"px";
 
@@ -192,6 +194,8 @@ function animateGame(){
         if(positionYBall >= 500){
             lives--;
             lostLives++;
+            speedY = intialYSpeed;
+            speedX = intialXSpeed;
             myLives.innerHTML = ""
             for(let i=0; i<lives; i++)
                 myLives.innerHTML += "♥";
@@ -208,10 +212,18 @@ function animateGame(){
         if(ballBottom == paddleTop && 
             (ballRight >= paddleLeft 
             && ballLeft <= paddleRight)){
-            speedY *=-1;
+                if(speedY%5==0)
+                    speedX += speedUp*2;
+                if(speedX%5==0)
+                    speedY += speedUp/2;
+                speedY += speedUp;
+                speedX += speedUp;
+                speedY *=-1;
         }
     }, 1);
 }
+
+
 
 function resetGame(){
     firstTime = true;
