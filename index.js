@@ -45,12 +45,14 @@
     4.- Barra + mover barra
     5.- Detectar choque con barra + bloques
 */
-var myBall, myPaddle, myBox;;
+var myBall, myPaddle, myBox, myLives;
 var speedY = 5, speedX = 1.5;
-var positionYBall = 0, positionXBall = 0;
-var positionXPaddle = 0, positionYPaddle = 0;
+var positionYBall, positionXBall;
+var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
-var rightSideBox;
+
+var firstTime, lives = 1, lostLives = 0;
+
 var controller = {
     key1: false,
     key2: false,
@@ -62,44 +64,76 @@ window.onload = ()=>{
 }
 
 function beginGame(){
-    let firstTime = false;
+    firstTime = true;
+    myBox = document.getElementById("box");
     myBall = document.getElementById("ball");
     myPaddle = document.getElementById("paddle");
-    myBox = document.getElementById("box");
+    myLives = document.getElementById("lives");
+    
+    for(let i=0; i<lives; i++)
+        myLives.innerHTML += "♥";
 
     initialPosition();
+    
     document.addEventListener("keydown", (e)=>{
-        if(!firstTime)
-            if(e.key == "ArrowRight" || e.key == "ArrowLeft"){
-                firstTime = true;
-                animateGame();
+        if(lives > 0){
+            if(firstTime)
+                if(e.key == "ArrowRight" || e.key == "ArrowLeft"){
+                    firstTime = false;
+                    animateGame();
+                }
+            
+            if(e.key == "ArrowRight") controller.key1 = true;
+            if(e.key == "ArrowLeft") controller.key2 = true;
+            if(e.key == " ") controller.key3 = true;
+
+            if(controller.key1 && positionXPaddle < 500 - myPaddle.offsetWidth){
+                if(controller.key3)
+                    positionXPaddle += 10;
+                else
+                    positionXPaddle += 5;
             }
-        
-        if(e.key == "ArrowRight") controller.key1 = true;
-        if(e.key == "ArrowLeft") controller.key2 = true;
-        if(e.key == " ") controller.key3 = true;
+            if(controller.key2 && positionXPaddle > 0){
+                if(controller.key3)
+                    positionXPaddle -= 10;
+                else
+                    positionXPaddle -= 5;
+            }
+            myPaddle.style.marginLeft = positionXPaddle+"px";
+        }else if(lives == 0){
+            lives--;
+            let div = document.createElement("div");
+            div.style.position = "absolute";
+            div.style.width = "300px";
+            div.style.height = "300px";
+            div.style.marginLeft = "600px";
+            div.style.marginTop = "-400px";
+            div.style.backgroundColor = "rgb(240, 128, 128, 0.5)";
+            div.style.border = "5px solid firebrick";
+            div.style.borderRadius = "15%";
+            document.body.appendChild(div);
 
-        if(controller.key1 && positionXPaddle < 500 - myPaddle.offsetWidth){
-            if(controller.key3)
-                positionXPaddle += 10;
-            else
-                positionXPaddle += 5;
-        }
-        if(controller.key2 && positionXPaddle > 0){
-            if(controller.key3)
-                positionXPaddle -= 10;
-            else
-                positionXPaddle -= 5;
-        }
-        myPaddle.style.marginLeft = positionXPaddle+"px";
-        
+            let p = document.createElement("p");
+            p.innerHTML = "You've lost";
+            p.style.color = "darkorchid"
+            div.appendChild(p);
+
+            let btn = document.createElement("button");
+            btn.innerHTML = "Retry";
+            div.appendChild(btn);
+
+            btn.addEventListener("click", (e) =>{
+                resetGame();
+                div.remove()
+            })
+        }     
     })
 
-    document.addEventListener("keyup", (e) => {
-        if(e.key == "ArrowRight") controller.key1 = false;
-        if(e.key == "ArrowLeft") controller.key2 = false;
-        if(e.key == " ") controller.key3 = false;
-    })
+        document.addEventListener("keyup", (e) => {
+            if(e.key == "ArrowRight") controller.key1 = false;
+            if(e.key == "ArrowLeft") controller.key2 = false;
+            if(e.key == " ") controller.key3 = false;
+        })
 }
 
 function initialPosition(){
@@ -133,9 +167,21 @@ function animateGame(){
         let ballRight = myBall.getBoundingClientRect().right;
         let ballBottom = myBall.getBoundingClientRect().bottom;
 
-        speedY *= positionYBall >= 500 ? -1:
-        positionYBall <= 0? -1:1; 
+        speedY *= positionYBall <= 0? -1:1; 
 
+        if(positionYBall >= 500){
+            lives--;
+            lostLives++;
+            myLives.innerHTML = ""
+            for(let i=0; i<lives; i++)
+                myLives.innerHTML += "♥";
+            for(let i=0; i<lostLives; i++)
+                myLives.innerHTML += "♡";
+
+            firstTime = true;
+            initialPosition();
+            clearInterval(myInterval);
+        }
         speedX *= positionXBall + myBall.offsetWidth >= 500 ? -1:
         positionXBall <= 0? -1:1;   
 
@@ -145,4 +191,14 @@ function animateGame(){
             speedY *=-1;
         }
     }, 1);
+}
+
+function resetGame(){
+    firstTime = true;
+    lives = 5;
+    lostLives = false;
+    myLives.innerHTML = "";
+    for(let i=0; i<lives; i++)
+        myLives.innerHTML += "♥";
+    initialPosition();
 }
