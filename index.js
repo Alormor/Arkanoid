@@ -51,6 +51,8 @@ var positionYBall, positionXBall;
 var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
 
+var blockColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
+
 var firstTime, lives = 1, lostLives = 0;
 
 var controller = {
@@ -74,6 +76,7 @@ function beginGame(){
         myLives.innerHTML += "♥";
 
     initialPosition();
+    createBlocks();
     
     document.addEventListener("keydown", (e)=>{
         if(lives > 0){
@@ -149,6 +152,23 @@ function initialPosition(){
     positionYPaddle = 420;
     myPaddle.style.marginLeft = positionXPaddle+"px";
     myPaddle.style.marginTop = positionYPaddle+"px";
+}
+
+function createBlocks(){
+    for(let i=0; i<5; i++){
+        for(let j=0; j<10; j++){
+            let div = document.createElement("div");
+            div.id = blockColors[i]+"Block"+j;
+            div.style.position = "absolute";
+            div.style.height = "13px";
+            div.style.width = "48px";
+            div.style.marginLeft = 50*j+"px";
+            div.style.marginTop = 100+15*i+"px";
+            div.style.backgroundColor = blockColors[i];
+
+            myBox.appendChild(div);
+        }
+    }
 }
 
 function animateGame(){
