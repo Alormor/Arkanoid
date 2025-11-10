@@ -45,52 +45,104 @@
     4.- Barra + mover barra
     5.- Detectar choque con barra + bloques
 */
-var myBall, myBar;
-var speedY = 5, speedX = 1;
+var myBall, myPaddle, myBox;;
+var speedY = 5, speedX = 1.5;
 var positionYBall = 0, positionXBall = 0;
-var positionXBar = 0;
-
+var positionXPaddle = 0, positionYPaddle = 0;
+var positionXBox, positionYBox;
+var rightSideBox;
+var controller = {
+    key1: false,
+    key2: false,
+    key3: false
+};
 
 window.onload = ()=>{
     beginGame();
 }
 
 function beginGame(){
-    animateGame();
-    myBar = document.getElementById("bar");
+    let firstTime = false;
+    myBall = document.getElementById("ball");
+    myPaddle = document.getElementById("paddle");
+    myBox = document.getElementById("box");
+
+    initialPosition();
     document.addEventListener("keydown", (e)=>{
-        if(e.key == "ArrowRight" && positionXBar < 500){
-            positionXBar += 10;
-            myBar.style.marginLeft = positionXBar+"px";
+        if(!firstTime)
+            if(e.key == "ArrowRight" || e.key == "ArrowLeft"){
+                firstTime = true;
+                animateGame();
+            }
+        
+        if(e.key == "ArrowRight") controller.key1 = true;
+        if(e.key == "ArrowLeft") controller.key2 = true;
+        if(e.key == " ") controller.key3 = true;
+
+        if(controller.key1 && positionXPaddle < 500 - myPaddle.offsetWidth){
+            if(controller.key3)
+                positionXPaddle += 10;
+            else
+                positionXPaddle += 5;
         }
-        if(e.key == "ArrowLeft" && positionXBar > 0){
-            positionXBar -= 10;
-            myBar.style.marginLeft = positionXBar+"px";
+        if(controller.key2 && positionXPaddle > 0){
+            if(controller.key3)
+                positionXPaddle -= 10;
+            else
+                positionXPaddle -= 5;
         }
+        myPaddle.style.marginLeft = positionXPaddle+"px";
+        
+    })
+
+    document.addEventListener("keyup", (e) => {
+        if(e.key == "ArrowRight") controller.key1 = false;
+        if(e.key == "ArrowLeft") controller.key2 = false;
+        if(e.key == " ") controller.key3 = false;
     })
 }
 
+function initialPosition(){
+    myBox.style.marginLeft = "500px";
+    myBox.style.marginTop = "40px";
+
+    positionXBall = 240; // (500 - 20) / 2
+    positionYBall = 280;
+    myBall.style.marginLeft = positionXBall+"px";
+    myBall.style.marginTop = positionYBall+"px";
+
+    positionXPaddle = 217; // (500 - 65) / 2
+    positionYPaddle = 420;
+    myPaddle.style.marginLeft = positionXPaddle+"px";
+    myPaddle.style.marginTop = positionYPaddle+"px";
+}
 
 function animateGame(){
     let myInterval;
-    myBall = document.getElementById("ball");
     myInterval = setInterval(() => {
         positionYBall += speedY;
         positionXBall += speedX;
         myBall.style.marginTop = positionYBall+"px";
         myBall.style.marginLeft = positionXBall+"px";
 
+        let paddleLeft = myPaddle.getBoundingClientRect().left;
+        let paddleRight = myPaddle.getBoundingClientRect().right;
+        let paddleTop = myPaddle.getBoundingClientRect().top;
+
+        let ballLeft = myBall.getBoundingClientRect().left;
+        let ballRight = myBall.getBoundingClientRect().right;
+        let ballBottom = myBall.getBoundingClientRect().bottom;
+
         speedY *= positionYBall >= 500 ? -1:
         positionYBall <= 0? -1:1; 
 
-        speedX *= positionXBall >= 500 ? -1:
-        positionXBall <= 0? -1:1;
-        
-        if(positionYBall == myBar.getBoundingClientRect().top && 
-            (positionXBall >= positionXBar 
-            && positionXBall <= positionXBar+myBar.offsetWidth)){
+        speedX *= positionXBall + myBall.offsetWidth >= 500 ? -1:
+        positionXBall <= 0? -1:1;   
+
+        if(ballBottom == paddleTop && 
+            (ballRight >= paddleLeft 
+            && ballLeft <= paddleRight)){
             speedY *=-1;
         }
- 
     }, 1);
 }
