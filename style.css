@@ -1,0 +1,22 @@
+#box{
+    outline: solid 5px darkblue;
+    background-color: lightblue;
+    height: 500px;
+    width: 500px;
+}
+
+#ball{
+    position: absolute;
+    background-color: red;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+}
+
+#bar{
+    position: absolute;
+    background-color: blue;
+    height: 10px;
+    width: 65px;
+    margin-top: 450px;
+}
