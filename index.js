@@ -53,6 +53,7 @@ var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
 
 var blockColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
+var blockArray = [];
 
 var firstTime, lives = 5, lostLives = 0;
 
@@ -169,6 +170,7 @@ function createBlocks(){
             div.style.backgroundColor = blockColors[i];
 
             myBox.appendChild(div);
+            blockArray.push(div);
         }
     }
 }
@@ -188,6 +190,7 @@ function animateGame(){
         let ballLeft = myBall.getBoundingClientRect().left;
         let ballRight = myBall.getBoundingClientRect().right;
         let ballBottom = myBall.getBoundingClientRect().bottom;
+        let ballTop = myBall.getBoundingClientRect().top;
 
         speedY *= positionYBall <= 0? -1:1; 
 
@@ -224,10 +227,35 @@ function animateGame(){
                 speedY +=  speedY < 0 ? -1 * speedUp/2: speedUp/2;
                 speedY *=-1;
         }
+
+        destroyBlocks(ballTop, ballRight, ballLeft, ballBottom);
     }, 1);
 }
 
+function destroyBlocks(ballTop, ballRight, ballLeft, ballBottom){
+    let blockTop;
+    let blockBottom;
+    let blockLeft;
+    let blockRight;
 
+    blockArray.forEach(e => {
+        blockTop = e.getBoundingClientRect().top;
+        blockBottom = e.getBoundingClientRect().bottom;
+        blockLeft = e.getBoundingClientRect().left;
+        blockRight = e.getBoundingClientRect().right;
+        
+        if(/*(ballBottom == blockTop && 
+            (ballRight >= blockLeft 
+            && ballLeft <= blockRight)) 
+            ||*/
+            /*(ballTop == blockBottom && 
+            (ballLeft >= blockRight 
+            && ballRight <= blockLeft))*/ballTop == blockBottom){
+                speedY *= -1;
+                e.remove();
+            }        
+    });
+}
 
 function resetGame(){
     firstTime = true;
