@@ -212,12 +212,16 @@ function animateGame(){
         if(ballBottom == paddleTop && 
             (ballRight >= paddleLeft 
             && ballLeft <= paddleRight)){
-                if(speedY%5==0)
-                    speedX += speedUp*2;
+                if(ballRight >= paddleLeft + myPaddle.offsetWidth/2)
+                    speedX *= speedX < 0 ? -1: 1;
+                else if(ballLeft <= paddleRight - myPaddle.offsetWidth/2)
+                    speedX *= speedX < 0 ? 1: -1;
                 if(speedX%5==0)
-                    speedY += speedUp/2;
-                speedY += speedUp;
-                speedX += speedUp;
+                    speedX *= speedX < 0 ? -1: 1;
+                if(speedY%5==0)
+                    speedY *= speedY < 0 ? -1: 1;
+                speedX +=  speedX < 0 ? -1 * speedUp/2: speedUp/2;
+                speedY +=  speedY < 0 ? -1 * speedUp/2: speedUp/2;
                 speedY *=-1;
         }
     }, 1);
