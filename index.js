@@ -215,12 +215,6 @@ function animateGame(){
         if(ballBottom == paddleTop /*&& 
             (ballRight >= paddleLeft 
             && ballLeft <= paddleRight)*/){
-                if(speedY%5==0)
-                    speedX += speedUp*2;
-                if(speedX%5==0)
-                    speedY += speedUp/2;
-                speedY += speedUp;
-                speedX += speedUp;
                 speedY *= -1;
         }
 
@@ -245,7 +239,7 @@ function destroyBlocks(ballTop, ballRight, ballLeft, ballBottom){
             ||*/
             /*(ballTop == blockBottom && 
             (ballLeft >= blockRight 
-            && ballRight <= blockLeft))*/ballTop==320.433349609375){
+            && ballRight <= blockLeft))*/ballTop == blockBottom){
                 speedY *= -1;
                 e.remove();
             }
