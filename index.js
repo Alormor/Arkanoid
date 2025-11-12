@@ -198,7 +198,7 @@ function animateGame(){
             lives--;
             lostLives++;
             speedY = intialYSpeed;
-            speedX = intialXSpeed;
+            speedX = speedX > 0? intialXSpeed: -1 * intialXSpeed;
             myLives.innerHTML = ""
             for(let i=0; i<lives; i++)
                 myLives.innerHTML += "♥";
@@ -244,15 +244,17 @@ function destroyBlocks(ballTop, ballRight, ballLeft, ballBottom){
         blockLeft = e.getBoundingClientRect().left;
         blockRight = e.getBoundingClientRect().right;
         
-        if(/*(ballBottom == blockTop && 
-            (ballRight >= blockLeft 
-            && ballLeft <= blockRight)) 
-            ||*/
-            /*(ballTop == blockBottom && 
-            (ballLeft >= blockRight 
-            && ballRight <= blockLeft))*/ballTop == blockBottom){
+        if((ballBottom == blockTop && 
+            (ballRight >= blockLeft && 
+            ballLeft <= blockRight)) 
+            ||
+            (ballTop == blockBottom && 
+            (ballRight >= blockLeft && 
+            ballLeft <= blockRight))){
                 speedY *= -1;
                 e.remove();
+                blockArray.splice(blockArray.indexOf(e), 1);
+
             }        
     });
 }
