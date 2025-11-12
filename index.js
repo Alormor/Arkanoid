@@ -54,6 +54,7 @@ var positionXBox, positionYBox;
 
 var blockColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
 var blockArray = [];
+var savedBlocks = [];
 
 var firstTime, lives = 5, lostLives = 0;
 
@@ -266,5 +267,11 @@ function resetGame(){
     myLives.innerHTML = "";
     for(let i=0; i<lives; i++)
         myLives.innerHTML += "♥";
+
+    blockArray.forEach(e => {
+        e.remove();
+    });
+    blockArray = [];
     initialPosition();
+    createBlocks();
 }
