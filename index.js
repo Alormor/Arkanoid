@@ -47,8 +47,8 @@
 */
 // Variables that will hold the elements for the ball, paddle, box and lives
 var myBall, myPaddle, myBox, myLives;
-var intialYSpeed = 2.5, intialXSpeed = 1.5; // Ball's starting speed
-var speedY = intialYSpeed, speedX = intialXSpeed, speedUp = 0.5;
+var initialYSpeed = 2.5, initialXSpeed = Math.floor(Math.random()*2) == 0 ? 1: -1; // Ball starting speed
+var speedY = initialYSpeed, speedX = initialXSpeed, speedUp = 0.5;
 var positionYBall, positionXBall;
 var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
@@ -57,7 +57,11 @@ var brickColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
 var brickArray = []; // Variable where the bricks will be stored
 
 var startAnimation; // Flag variable to start the animation once stopped
+var finishedGame = false; //
+
 var lives = 5, lostLives = 0;
+
+var blockPaddle = false;
 
 // Flag variables to check when more than one key is pressed
 var controller = {
@@ -66,11 +70,17 @@ var controller = {
     key3: false
 };
 
+let gameInterval;
+let leftInterval;
+let rightInterval;
+let spaceInterval;
+
 window.onload = ()=>{
     beginGame();
 }
 
 function beginGame(){
+    brickArray.length = 1;
     startAnimation = true;
     myBox = document.getElementById("box");
     myBall = document.getElementById("ball");
@@ -83,35 +93,41 @@ function beginGame(){
     
     // Interval that checks if the losing condition has been met
     setInterval(()=>{
-        if(lives == 0) lose();
+        if (!finishedGame){
+            if(lives == 0) lose();
+            if(brickArray.length == 1) victory();
+        }
     }, 1);
 
-    // Event that ctahces the movement of the paddle
-    document.addEventListener("keydown", (e)=>{
-        if(lives > 0){
-            if(startAnimation)
-                if(e.key == "ArrowRight" || e.key == "ArrowLeft"){
-                    startAnimation = false;
-                    animateGame();
-                }
-            // Flag variables that check if the keys have been pressed
-            if(e.key == "ArrowRight") controller.key1 = true; // Move right
-            if(e.key == "ArrowLeft") controller.key2 = true; // Move left
-            if(e.key == " ") controller.key3 = true; // Speed up
 
-            if(controller.key1 && positionXPaddle < 500 - myPaddle.offsetWidth){
-                if(controller.key3) // Move right + speed
-                    positionXPaddle += 10;
-                else // Move right
-                    positionXPaddle += 5;
+    // Event that catches the movement of the paddle
+    document.addEventListener("keydown", (e)=>{
+        if(!blockPaddle){
+            if(lives > 0){
+                if(startAnimation)
+                    if(e.key == "ArrowRight" || e.key == "ArrowLeft"){
+                        startAnimation = false;
+                        animateGame();
+                    }
+                // Flag variables that check if the keys have been pressed
+                if(e.key == "ArrowRight") controller.key1 = true; // Move right
+                if(e.key == "ArrowLeft") controller.key2 = true; // Move left
+                if(e.key == " ") controller.key3 = true; // Speed up
+
+                if(controller.key1 && positionXPaddle < 500 - myPaddle.offsetWidth){
+                    if(controller.key3) // Move right + speed
+                        positionXPaddle += 10;
+                    else // Move right
+                        positionXPaddle += 5;
+                }
+                if(controller.key2 && positionXPaddle > 0){
+                    if(controller.key3) // Move left + speed
+                        positionXPaddle -= 10;
+                    else // Move left
+                        positionXPaddle -= 5;
+                }
+                myPaddle.style.marginLeft = positionXPaddle+"px";
             }
-            if(controller.key2 && positionXPaddle > 0){
-                if(controller.key3) // Move left + speed
-                    positionXPaddle -= 10;
-                else // Move left
-                    positionXPaddle -= 5;
-            }
-            myPaddle.style.marginLeft = positionXPaddle+"px";
         }
     })
 
@@ -124,20 +140,21 @@ function beginGame(){
     })
 }
 
-// Function with the intial position of the ball and paddle
+// Function with the initial position of the ball and paddle
 function initialPosition(){
     myBox.style.marginLeft = "500px";
     myBox.style.marginTop = "40px";
 
-    positionXBall = 240; // (500 - 20) / 2
-    positionYBall = 250;
+    positionXBall = (myBox.offsetWidth - myBall.offsetWidth)/2;
+    positionYBall = 200;
     myBall.style.marginLeft = positionXBall+"px";
     myBall.style.marginTop = positionYBall+"px";
 
-    positionXPaddle = 217; // (500 - 65) / 2
-    positionYPaddle = 420;
+    positionXPaddle = (myBox.offsetWidth - myPaddle.offsetWidth)/2;
+    positionYPaddle = 440;
     myPaddle.style.marginLeft = positionXPaddle+"px";
     myPaddle.style.marginTop = positionYPaddle+"px";
+    playAudio(4);
 }
 
 // Function that creates and displays the bricks on the screen
@@ -172,31 +189,43 @@ function generateLives(){
 
 // Main game function that animates the ball's movement
 function animateGame(){
-    let myInterval;
-    myInterval = setInterval(() => {
+    gameInterval = setInterval(() => {
         positionYBall += speedY;
         positionXBall += speedX;
         myBall.style.marginTop = positionYBall+"px"; // Update position in Y axis
         myBall.style.marginLeft = positionXBall+"px"; // Update position in X axis  
 
         // Variables with the edges of the paddle
-        let paddleLeft = myPaddle.getBoundingClientRect().left;
-        let paddleRight = myPaddle.getBoundingClientRect().right;
-        let paddleTop = myPaddle.getBoundingClientRect().top;
+        let paddleRect = myPaddle.getBoundingClientRect();
+        let paddleLeft = paddleRect.left;
+        let paddleRight = paddleRect.right;
+        let paddleTop = paddleRect.top;
+        let paddleBottom = paddleRect.bottom;
 
         // Variables with the edges of the ball
-        let ballLeft = myBall.getBoundingClientRect().left;
-        let ballRight = myBall.getBoundingClientRect().right;
-        let ballBottom = myBall.getBoundingClientRect().bottom;
-        let ballTop = myBall.getBoundingClientRect().top;
+        let ballRect = myBall.getBoundingClientRect();
+        let ballLeft = ballRect.left;
+        let ballRight = ballRect.right;
+        let ballBottom = ballRect.bottom;
+        let ballTop = ballRect.top;
+
+        let ballCoords = [
+            [ballLeft, ballTop], [ballRight, ballTop],
+            [ballLeft, ballBottom], [ballRight, ballBottom]
+        ]
 
         // If the ball collides with either side of the box, it bounces back
         // to the opposite side
-        speedX *= positionXBall + myBall.offsetWidth >= 500 ? -1:
-        positionXBall <= 0? -1:1;  
+        if(positionXBall + myBall.offsetWidth >= 500 || positionXBall <= 0){
+            playAudio(1);
+            speedX *= -1;
+        }
 
         // If the ball collides with the top of the box, it bounces back down
-        speedY *= positionYBall <= 0? -1:1; 
+        if(positionYBall <= 0){
+            playAudio(1);
+            speedY *= -1;
+        }
 
         // If the ball reaches the bottom of the box a live is lost and
         // the positon are reset
@@ -204,76 +233,184 @@ function animateGame(){
             lives--;
             lostLives++; // Variable that checks lost lives
             generateLives(); // Update lives
-            speedY = intialYSpeed; // Reset to intial speed
-            // Reset to intial speed but maintains the direction
-            speedX = speedX > 0? intialXSpeed: -1 * intialXSpeed;
+            speedY = initialYSpeed; // Reset to initial speed
+            // Reset to initial speed but maintains the direction
+            speedX = speedX > 0? initialXSpeed: -1 * initialXSpeed;
             startAnimation = true; // Reset flag variable
 
-            initialPosition();
-            clearInterval(myInterval);
+            clearInterval(gameInterval);
+
+            if(lives != 0){
+                playAudio(3);
+                blockPaddle = true;
+                setTimeout(() => {
+                    initialPosition();
+                    blockPaddle = false;
+                }, 1000);
+            }
+
         }
          
         // Ball bounce on paddle
-        if(ballBottom == paddleTop && 
-            (ballRight >= paddleLeft 
-            && ballLeft <= paddleRight)){
-                // If the ball touches the left half, it bounces to the left
-                if(ballRight >= paddleLeft + myPaddle.offsetWidth/2)
-                    speedX *= speedX < 0 ? -1: 1;
-                // If the ball touches the right half, it bounces to the right
-                else if(ballLeft <= paddleRight - myPaddle.offsetWidth/2)
-                    speedX *= speedX < 0 ? 1: -1;
-                // Increments speed
-                if(speedX%5==0)
-                    speedX *= speedX < 0 ? -1: 1;
-                if(speedY%5==0)
-                    speedY *= speedY < 0 ? -1: 1;
-                speedX += speedX < 0 ? -1 * speedUp/2: speedUp/2;
-                speedY += speedY < 0 ? -1 * speedUp/2: speedUp/2;
-                speedY *= -1;
-        }
+        if (ballBottom == paddleTop && 
+            ballRight >= paddleLeft && 
+            ballLeft <= paddleRight) {
+            let paddleWidth = myPaddle.offsetWidth;
 
-        destroyBricks(ballTop, ballRight, ballLeft, ballBottom);
+            // Ball center in X axis
+            let ballCenterX = ballLeft + (myBall.offsetWidth / 2);
+
+            // Place in the paddle where it hit
+            let relativeX = ballCenterX - paddleLeft;
+
+            // Turn it into percentage
+            let impactPercent = (relativeX / paddleWidth) * 100;
+
+            // Left section
+            if(impactPercent < 5) {
+                speedX = -3; // Quickest left
+            }
+            else if(impactPercent < 15) {
+                speedX = -2; // Quick left
+            }
+            else if(impactPercent < 35) {
+                speedX = -1; // Normal left
+            }
+            else if(impactPercent < 45) {
+                speedX = -0.5; // Slow left
+            }
+            else if(impactPercent < 50) {
+                speedX = -0.1; // Slowest left
+            }
+            // Right section
+            else if(impactPercent < 55) {
+                speedX = 0.1; // Slowest rigth
+            }
+            else if(impactPercent < 65) {
+                speedX = 0.5; // Slow right
+            }
+            else if(impactPercent < 85) {
+                speedX = 1; // Normal right
+            }
+            else if(impactPercent < 95) {
+                speedX = 2; // Quick right
+            }
+            else{
+                speedX = 3; // Quickest right
+            }
+
+            // Speed ball up in Y axis
+            if(speedY%5==0) speedY *= speedY < 0 ? -1: 1;
+            speedY += speedY < 0 ? -1 * speedUp/2: speedUp/2;
+            speedY = -speedY;
+
+            playAudio(1);
+        }
+        
+        destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom);
     }, 1);  
 }
 
 // Function that checks if the ball collides with a brick, destroys it
 // and bounces back
-function destroyBricks(ballTop, ballRight, ballLeft, ballBottom){
+function destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom){
     let brickTop;
     let brickBottom;
     let brickLeft;
     let brickRight;
 
     brickArray.forEach(e => {
-        brickTop = e.getBoundingClientRect().top;
-        brickBottom = e.getBoundingClientRect().bottom;
-        brickLeft = e.getBoundingClientRect().left;
-        brickRight = e.getBoundingClientRect().right;
-        
-        if((ballBottom == brickTop && 
-            (ballRight >= brickLeft && 
-            ballLeft <= brickRight)) 
-            ||
-            (ballTop == brickBottom && 
-            (ballRight >= brickLeft && 
-            ballLeft <= brickRight))){
-                speedY *= -1;
-                e.remove();
-                brickArray.splice(brickArray.indexOf(e), 1);
-            }        
+        let brickTouch = false;
+        brickRect = e.getBoundingClientRect();
+        brickTop = brickRect.top;
+        brickBottom = brickRect.bottom;
+        brickLeft = brickRect.left;
+        brickRight = brickRect.right;
+
+        for(let i=0; i<ballCoords.length && !brickTouch; i++){
+            cBX = ballCoords[i][0];
+            cBY = ballCoords[i][1];
+
+            if(cBX >= brickLeft && cBX <= brickRight &&
+                cBY >= brickTop && cBY <= brickBottom){
+                    brickTouch = true;
+
+                    let overlapTop = ballBottom - brickTop; // How much the ball has inserted itself into the brick from the top
+                    let overlapBottom = brickBottom - ballTop; // How much the ball has inserted itself into the brick from the bottom
+                    let overlapLeft = ballRight - brickLeft; // How much the ball has inserted itself into the brick from the left
+                    let overlapRight = brickRight - ballLeft; // How much the ball has inserted itself into the brick from the right
+
+                    let minOverlap = Math.min(overlapTop, overlapBottom, overlapLeft, overlapRight); // We get the lowest
+
+                    if (minOverlap == overlapTop || minOverlap == overlapBottom)
+                        speedY *= -1;
+                    else
+                        speedX *= -1;
+
+                    playAudio(2);
+                    e.remove();
+                    brickArray.splice(brickArray.indexOf(e), 1);
+            } 
+        }       
     });
 }
 
-// Function that creates a div, paragraph and button to reset the game
-function lose(){
-    lives--;
+function playAudio(e) {
+    let sound = "sounds/"+e+".mp3";
+    let audio = new Audio(sound);
+    let promise = audio.play();
+
+    // Caught promise for chrome
+    if(promise !== undefined){
+        promise.then(() => {
+
+        }).catch(error => {
+
+        });
+    }
+}
+
+function victory(){
+    finishedGame = true;
+    clearInterval(gameInterval);
+    
     let div = document.createElement("div");
     div.style.position = "absolute";
     div.style.width = "300px";
     div.style.height = "300px";
     div.style.marginLeft = "600px";
-    div.style.marginTop = "-400px";
+    div.style.marginTop = "100px";
+    div.style.backgroundColor = "rgb(240, 128, 128, 0.5)";
+    div.style.border = "5px solid firebrick";
+    div.style.borderRadius = "15%";
+    document.body.appendChild(div);
+
+    let p = document.createElement("p");
+    p.innerHTML = "Congratulations! You've won!";
+    p.style.color = "darkorchid"
+    div.appendChild(p);
+
+    let btn = document.createElement("button");
+    btn.innerHTML = "Play again";
+    div.appendChild(btn);
+    playAudio(9);
+
+    btn.addEventListener("click", (e) =>{
+        finishedGame = false;
+        resetGame();
+        div.remove();
+    });    
+}
+
+// Function that creates a div, paragraph and button to reset the game
+function lose(){
+    finishedGame = true;
+    let div = document.createElement("div");
+    div.style.position = "absolute";
+    div.style.width = "300px";
+    div.style.height = "300px";
+    div.style.marginLeft = "600px";
+    div.style.marginTop = "100px";
     div.style.backgroundColor = "rgb(240, 128, 128, 0.5)";
     div.style.border = "5px solid firebrick";
     div.style.borderRadius = "15%";
@@ -287,8 +424,10 @@ function lose(){
     let btn = document.createElement("button");
     btn.innerHTML = "Retry";
     div.appendChild(btn);
+    playAudio(11);
 
     btn.addEventListener("click", (e) =>{
+        finishedGame = false;
         resetGame();
         div.remove();
     });

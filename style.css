@@ -17,6 +17,15 @@ p{
     margin-bottom: -15px;
 }
 
+.rules{
+    position: absolute;
+    font-size: 25px;
+    color: brown;
+    margin-top: 200px;
+    margin-left: 40px;
+    list-style: none;
+}
+
 button{
     position: relative;
     font-size: 1.5rem;
@@ -31,6 +40,7 @@ button{
 }
 
 #box{
+    position: relative;
     outline: solid 10px darkblue;
     border-radius: 10px;
     background-color: lightblue;
@@ -50,6 +60,7 @@ button{
     position: absolute;
     background-color: blue;
     height: 10px;
-    width: 65px;
+    width: 125px;
     margin-top: 450px;
+    border-radius: 10px;
 }
