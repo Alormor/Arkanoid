@@ -55,9 +55,9 @@ var positionXBox, positionYBox;
 
 var brickColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
 var brickArray = []; // Variable where the bricks will be stored
+var currentDestroyedBricks = 0;
 
 var startAnimation; // Flag variable to start the animation once stopped
-var finishedGame = false; //
 
 var lives = 5, lostLives = 0;
 
@@ -90,15 +90,6 @@ function beginGame(){
     initialPosition(); // Initial postion of ball and paddle
     createBricks(); // Create and display bricks
     generateLives(); // Print lives on the screen
-    
-    // Interval that checks if the losing condition has been met
-    setInterval(()=>{
-        if (!finishedGame){
-            if(lives == 0) lose();
-            if(brickArray.length == 1) victory();
-        }
-    }, 1);
-
 
     // Event that catches the movement of the paddle
     document.addEventListener("keydown", (e)=>{
@@ -200,7 +191,6 @@ function animateGame(){
         let paddleLeft = paddleRect.left;
         let paddleRight = paddleRect.right;
         let paddleTop = paddleRect.top;
-        let paddleBottom = paddleRect.bottom;
 
         // Variables with the edges of the ball
         let ballRect = myBall.getBoundingClientRect();
@@ -216,15 +206,22 @@ function animateGame(){
 
         // If the ball collides with either side of the box, it bounces back
         // to the opposite side
-        if(positionXBall + myBall.offsetWidth >= 500 || positionXBall <= 0){
+        if(positionXBall + myBall.offsetWidth >= 500){
             playAudio(1);
             speedX *= -1;
+            positionXBall = 500 - myBall.offsetWidth; // Repositions the ball at right border
+        }
+        if(positionXBall <= 0){
+            playAudio(1);
+            speedX *= -1;
+            positionXBall = 0; // Repositions the ball at left border
         }
 
         // If the ball collides with the top of the box, it bounces back down
         if(positionYBall <= 0){
             playAudio(1);
             speedY *= -1;
+            positionYBall = 0; // Repositions the ball at top border
         }
 
         // If the ball reaches the bottom of the box a live is lost and
@@ -234,11 +231,17 @@ function animateGame(){
             lostLives++; // Variable that checks lost lives
             generateLives(); // Update lives
             speedY = initialYSpeed; // Reset to initial speed
+            
             // Reset to initial speed but maintains the direction
-            speedX = speedX > 0? initialXSpeed: -1 * initialXSpeed;
+            speedX = initialXSpeed < 0 ?
+                speedX > 0? -1 * initialXSpeed: initialXSpeed:
+            speedX > 0? initialXSpeed: -1 * initialXSpeed;
+            
             startAnimation = true; // Reset flag variable
+            currentDestroyedBricks = 0;
 
             clearInterval(gameInterval);
+            if(lives == 0) lose();
 
             if(lives != 0){
                 playAudio(3);
@@ -252,9 +255,12 @@ function animateGame(){
         }
          
         // Ball bounce on paddle
-        if (ballBottom == paddleTop && 
-            ballRight >= paddleLeft && 
-            ballLeft <= paddleRight) {
+        if ((ballBottom >= paddleTop &&
+            ballTop < paddleTop + myPaddle.offsetHeight &&
+            ballRight >= paddleLeft &&
+            ballLeft <= paddleRight)) {
+            positionYBall = myPaddle.offsetTop - myBall.offsetHeight;
+
             let paddleWidth = myPaddle.offsetWidth;
 
             // Ball center in X axis
@@ -267,42 +273,34 @@ function animateGame(){
             let impactPercent = (relativeX / paddleWidth) * 100;
 
             // Left section
-            if(impactPercent < 5) {
-                speedX = -3; // Quickest left
-            }
-            else if(impactPercent < 15) {
-                speedX = -2; // Quick left
-            }
-            else if(impactPercent < 35) {
-                speedX = -1; // Normal left
-            }
-            else if(impactPercent < 45) {
-                speedX = -0.5; // Slow left
-            }
-            else if(impactPercent < 50) {
-                speedX = -0.1; // Slowest left
-            }
+            if(impactPercent < 5) speedX = -3;
+            else if(impactPercent < 10) speedX = -2.5;
+            else if(impactPercent < 15) speedX = -2.25;
+            else if(impactPercent < 20) speedX = -2;
+            else if(impactPercent < 25) speedX = -1.75;
+            else if(impactPercent < 30) speedX = -1.5;
+            else if(impactPercent < 35) speedX = -1.25;
+            else if(impactPercent < 40) speedX = -1;
+            else if(impactPercent < 45) speedX = -0.5;
+            else if(impactPercent < 48) speedX = -0.1;
+
+            // Center section
+            else if(impactPercent < 52) speedX = 0;
+
             // Right section
-            else if(impactPercent < 55) {
-                speedX = 0.1; // Slowest rigth
-            }
-            else if(impactPercent < 65) {
-                speedX = 0.5; // Slow right
-            }
-            else if(impactPercent < 85) {
-                speedX = 1; // Normal right
-            }
-            else if(impactPercent < 95) {
-                speedX = 2; // Quick right
-            }
-            else{
-                speedX = 3; // Quickest right
-            }
+            else if(impactPercent < 55) speedX = 0.1;
+            else if(impactPercent < 60) speedX = 0.5;
+            else if(impactPercent < 65) speedX = 1;
+            else if(impactPercent < 70) speedX = 1.25;
+            else if(impactPercent < 75) speedX = 1.5;
+            else if(impactPercent < 80) speedX = 1.75;
+            else if(impactPercent < 85) speedX = 2;
+            else if(impactPercent < 90) speedX = 2.25;
+            else if(impactPercent < 95) speedX = 2.5;
+            else speedX = 3;
 
             // Speed ball up in Y axis
-            if(speedY%5==0) speedY *= speedY < 0 ? -1: 1;
-            speedY += speedY < 0 ? -1 * speedUp/2: speedUp/2;
-            speedY = -speedY;
+            speedY *= -1;
 
             playAudio(1);
         }
@@ -347,9 +345,18 @@ function destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom){
                     else
                         speedX *= -1;
 
+                    currentDestroyedBricks++;
+                    if(currentDestroyedBricks % 3 === 0){
+                        if(speedY < 0){
+                            speedY -= speedUp; // más negativo → más rápido hacia arriba
+                        } else {
+                            speedY += speedUp; // más positivo → más rápido hacia abajo
+                        }
+                    }
                     playAudio(2);
                     e.remove();
                     brickArray.splice(brickArray.indexOf(e), 1);
+                    if(brickArray.length == 1) victory();
             } 
         }       
     });
@@ -369,7 +376,6 @@ function playAudio(e) {
 }
 
 function victory(){
-    finishedGame = true;
     clearInterval(gameInterval);
     
     let div = document.createElement("div");
@@ -384,7 +390,7 @@ function victory(){
     document.body.appendChild(div);
 
     let p = document.createElement("p");
-    p.innerHTML = "Congratulations! You've won!";
+    p.innerHTML = "You've won!";
     p.style.color = "darkorchid"
     div.appendChild(p);
 
@@ -394,7 +400,6 @@ function victory(){
     playAudio(9);
 
     btn.addEventListener("click", (e) =>{
-        finishedGame = false;
         resetGame();
         div.remove();
     });    
@@ -402,7 +407,6 @@ function victory(){
 
 // Function that creates a div, paragraph and button to reset the game
 function lose(){
-    finishedGame = true;
     let div = document.createElement("div");
     div.style.position = "absolute";
     div.style.width = "300px";
@@ -425,7 +429,6 @@ function lose(){
     playAudio(11);
 
     btn.addEventListener("click", (e) =>{
-        finishedGame = false;
         resetGame();
         div.remove();
     });

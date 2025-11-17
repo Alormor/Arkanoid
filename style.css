@@ -40,7 +40,7 @@ button{
 }
 
 #box{
-    position: relative;
+    position: absolute;
     outline: solid 10px darkblue;
     border-radius: 10px;
     background-color: lightblue;
@@ -60,7 +60,6 @@ button{
     position: absolute;
     background-color: blue;
     height: 10px;
-    width: 125px;
-    margin-top: 450px;
+    width: 70px;
     border-radius: 10px;
 }
