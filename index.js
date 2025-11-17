@@ -364,9 +364,7 @@ function playAudio(e) {
     if(promise !== undefined){
         promise.then(() => {
 
-        }).catch(error => {
-
-        });
+        }).catch(error => {});
     }
 }
 
