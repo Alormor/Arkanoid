@@ -186,12 +186,6 @@ function animateGame(){
         myBall.style.marginTop = positionYBall+"px"; // Update position in Y axis
         myBall.style.marginLeft = positionXBall+"px"; // Update position in X axis  
 
-        // Variables with the edges of the paddle
-        let paddleRect = myPaddle.getBoundingClientRect();
-        let paddleLeft = paddleRect.left;
-        let paddleRight = paddleRect.right;
-        let paddleTop = paddleRect.top;
-
         // Variables with the edges of the ball
         let ballRect = myBall.getBoundingClientRect();
         let ballLeft = ballRect.left;
@@ -199,10 +193,7 @@ function animateGame(){
         let ballBottom = ballRect.bottom;
         let ballTop = ballRect.top;
 
-        let ballCoords = [
-            [ballLeft, ballTop], [ballRight, ballTop],
-            [ballLeft, ballBottom], [ballRight, ballBottom]
-        ]
+
 
         // If the ball collides with either side of the box, it bounces back
         // to the opposite side
@@ -236,7 +227,7 @@ function animateGame(){
             speedX = initialXSpeed < 0 ?
                 speedX > 0? -1 * initialXSpeed: initialXSpeed:
             speedX > 0? initialXSpeed: -1 * initialXSpeed;
-            
+
             startAnimation = true; // Reset flag variable
             currentDestroyedBricks = 0;
 
@@ -253,65 +244,75 @@ function animateGame(){
             }
 
         }
-         
-        // Ball bounce on paddle
-        if ((ballBottom >= paddleTop &&
-            ballTop < paddleTop + myPaddle.offsetHeight &&
-            ballRight >= paddleLeft &&
-            ballLeft <= paddleRight)) {
-            positionYBall = myPaddle.offsetTop - myBall.offsetHeight;
-
-            let paddleWidth = myPaddle.offsetWidth;
-
-            // Ball center in X axis
-            let ballCenterX = ballLeft + (myBall.offsetWidth / 2);
-
-            // Place in the paddle where it hit
-            let relativeX = ballCenterX - paddleLeft;
-
-            // Turn it into percentage
-            let impactPercent = (relativeX / paddleWidth) * 100;
-
-            // Left section
-            if(impactPercent < 5) speedX = -3;
-            else if(impactPercent < 10) speedX = -2.5;
-            else if(impactPercent < 15) speedX = -2.25;
-            else if(impactPercent < 20) speedX = -2;
-            else if(impactPercent < 25) speedX = -1.75;
-            else if(impactPercent < 30) speedX = -1.5;
-            else if(impactPercent < 35) speedX = -1.25;
-            else if(impactPercent < 40) speedX = -1;
-            else if(impactPercent < 45) speedX = -0.5;
-            else if(impactPercent < 48) speedX = -0.1;
-
-            // Center section
-            else if(impactPercent < 52) speedX = 0;
-
-            // Right section
-            else if(impactPercent < 55) speedX = 0.1;
-            else if(impactPercent < 60) speedX = 0.5;
-            else if(impactPercent < 65) speedX = 1;
-            else if(impactPercent < 70) speedX = 1.25;
-            else if(impactPercent < 75) speedX = 1.5;
-            else if(impactPercent < 80) speedX = 1.75;
-            else if(impactPercent < 85) speedX = 2;
-            else if(impactPercent < 90) speedX = 2.25;
-            else if(impactPercent < 95) speedX = 2.5;
-            else speedX = 3;
-
-            // Speed ball up in Y axis
-            speedY *= -1;
-
-            playAudio(1);
-        }
         
-        destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom);
+        paddleBounce(ballTop, ballRight, ballLeft, ballBottom);
     }, 1);  
+}
+
+function paddleBounce(ballTop, ballRight, ballLeft, ballBottom){
+    // Variables with the edges of the paddle
+    let paddleRect = myPaddle.getBoundingClientRect();
+    let paddleLeft = paddleRect.left;
+    let paddleRight = paddleRect.right;
+    let paddleTop = paddleRect.top;
+
+    // Ball bounce on paddle
+    if ((ballBottom >= paddleTop &&
+        ballTop < paddleTop + myPaddle.offsetHeight &&
+        ballRight >= paddleLeft &&
+        ballLeft <= paddleRight)) {
+        positionYBall = myPaddle.offsetTop - myBall.offsetHeight;
+
+        let paddleWidth = myPaddle.offsetWidth;
+
+        // Ball center in X axis
+        let ballCenterX = ballLeft + (myBall.offsetWidth / 2);
+
+        // Place in the paddle where it hit
+        let relativeX = ballCenterX - paddleLeft;
+
+        // Turn it into percentage
+        let impactPercent = (relativeX / paddleWidth) * 100;
+
+        // Left section
+        if(impactPercent < 5) speedX = -3;
+        else if(impactPercent < 10) speedX = -2.5;
+        else if(impactPercent < 15) speedX = -2.25;
+        else if(impactPercent < 20) speedX = -2;
+        else if(impactPercent < 25) speedX = -1.75;
+        else if(impactPercent < 30) speedX = -1.5;
+        else if(impactPercent < 35) speedX = -1.25;
+        else if(impactPercent < 40) speedX = -1;
+        else if(impactPercent < 45) speedX = -0.5;
+        else if(impactPercent < 48) speedX = -0.1;
+
+        // Center section
+        else if(impactPercent < 52) speedX = 0;
+
+        // Right section
+        else if(impactPercent < 55) speedX = 0.1;
+        else if(impactPercent < 60) speedX = 0.5;
+        else if(impactPercent < 65) speedX = 1;
+        else if(impactPercent < 70) speedX = 1.25;
+        else if(impactPercent < 75) speedX = 1.5;
+        else if(impactPercent < 80) speedX = 1.75;
+        else if(impactPercent < 85) speedX = 2;
+        else if(impactPercent < 90) speedX = 2.25;
+        else if(impactPercent < 95) speedX = 2.5;
+        else speedX = 3;
+
+        // Speed ball up in Y axis
+        speedY *= -1;
+
+        playAudio(1);
+    }
+    
+    destroyBricks(ballTop, ballRight, ballLeft, ballBottom);    
 }
 
 // Function that checks if the ball collides with a brick, destroys it
 // and bounces back
-function destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom){
+function destroyBricks(ballTop, ballRight, ballLeft, ballBottom){
     let brickTop;
     let brickBottom;
     let brickLeft;
@@ -324,6 +325,11 @@ function destroyBricks(ballCoords, ballTop, ballRight, ballLeft, ballBottom){
         brickBottom = brickRect.bottom;
         brickLeft = brickRect.left;
         brickRight = brickRect.right;
+
+        let ballCoords = [
+            [ballLeft, ballTop], [ballRight, ballTop],
+            [ballLeft, ballBottom], [ballRight, ballBottom]
+        ]
 
         for(let i=0; i<ballCoords.length && !brickTouch; i++){
             cBX = ballCoords[i][0];
