@@ -9,14 +9,44 @@
 </head>
 <body>
     <h1>ARKANOID</h1>
-    <ul class="rules">
-      <li id="arrows" class="rule">Press arrow keys for movement</li>  
-      <li id="space" class="rule">Press space to increase speed</li>
-    </ul>
+
+    <div id="rulesDiv">
+        <ul id="rules">
+            <li id="arrows" class="rule">Press arrow keys for movement</li>  
+            <li id="space" class="rule">Press space to increase speed</li>
+            <li id="extraLives" class="rule">Every 2000 points +1 ♥</li>
+        </ul>
+    </div>
+
     <p id="lives"></p>
     <div id="box">
         <div id="ball"></div>
         <div id="paddle"></div>
+    </div>
+
+    <div id="scoreDiv">
+        <div id="scorePointDiv">
+            <p id="score">Score</p>
+            <p id="highscore" >Highscore</p>
+        </div>
+        <div id="colorDiv">
+            <div id="white"></div>
+            <div id="orange"></div>
+            <div id="cyan"></div>
+            <div id="lime"></div>
+            <div id="red"></div>
+            <div id="blue"></div>
+            <div id="orchid"></div>
+            <div id="yellow"></div>
+            <p>50</p>
+            <p>60</p>
+            <p>70</p>
+            <p>80</p>
+            <p>90</p>
+            <p>100</p>
+            <p>110</p>
+            <p>120</p>
+        </div>
     </div>
 </body>
 </html>

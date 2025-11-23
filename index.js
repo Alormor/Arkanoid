@@ -1,50 +1,3 @@
-// 🧱 PROJECT: ARKANOID DOM
-/*
-    🎯 Main Objective
-    Develop an Arkanoid minigame using HTML, CSS and JavaSCript, where the 
-    player controls a bar that bounces a ball which destroys blocks dsipalyed
-    on the screen
-
-    The goal is to break all blocks without letting the ball fall to the pit.
-
-    🧩 Functional requirements
-    Área de juego
-
-    Debe existir un contenedor <div> que represente el escenario del juego.
-    Dentro del contenedor se mostrarán:
-    La pelota (elemento circular).
-    La barra del jugador (rectángulo).
-    Los bloques (múltiples elementos organizados en filas).
-    Movimiento del jugador
-
-    La barra se mueve horizontalmente usando las teclas de flecha izquierda y derecha.
-    La barra no puede salir del área del juego.
-    Movimiento de la pelota
-
-    La pelota se mueve automáticamente al iniciar el juego.
-    Rebota en los bordes del contenedor y en la barra.
-    Si la pelota toca el borde inferior, el jugador pierde una vida o el juego termina.
-    Colisión con bloques
-
-    Cuando la pelota toca un bloque:
-    El bloque desaparece (se elimina del DOM o se cambia su clase).
-    La pelota rebota.
-    Se suman puntos al marcador.
-    Marcador
-
-    Muestra la cantidad de puntos o bloques destruidos.
-    Opcional: mostrar vidas restantes.
-    Condiciones de victoria o derrota
-
-    El jugador gana al destruir todos los bloques.
-    El jugador pierde si la pelota toca el borde inferior.
-
-    1.- Mueve la bola
-    2.- Rebote en escenario
-    3.- Borde inferior no rebota -1 vida
-    4.- Barra + mover barra
-    5.- Detectar choque con barra + bloques
-*/
 // Variables that will hold the elements for the ball, paddle, box and lives
 var myBall, myPaddle, myBox, myLives;
 var initialYSpeed = 2.5, initialXSpeed = Math.floor(Math.random()*2) == 0 ? 1: -1; // Ball starting speed
@@ -53,13 +6,14 @@ var positionYBall, positionXBall;
 var positionXPaddle, positionYPaddle;
 var positionXBox, positionYBox;
 
-var brickColors = ["darkkhaki", "ivory", "yellow", "hotpink", "darkgoldenrod"];
+var brickColors = ["white", "orange", "cyan", "lime", "red", "blue", "orchid", "yellow"];
 var brickArray = []; // Variable where the bricks will be stored
 var currentDestroyedBricks = 0;
 
 var startAnimation; // Flag variable to start the animation once stopped
 
-var lives = 5, lostLives = 0;
+var lives = 5, lostLives = 0, score=0, highscore = 0;
+var myScore, myHighscore;
 
 var blockPaddle = false;
 
@@ -70,10 +24,14 @@ var controller = {
     key3: false
 };
 
+var extraLives = 0;
+
+/*
 let gameInterval;
 let leftInterval;
 let rightInterval;
 let spaceInterval;
+*/
 
 window.onload = ()=>{
     beginGame();
@@ -86,10 +44,13 @@ function beginGame(){
     myBall = document.getElementById("ball");
     myPaddle = document.getElementById("paddle");
     myLives = document.getElementById("lives");
+    myScore = document.getElementById('score');
+    myHighscore = document.getElementById('highscore');
 
     initialPosition(); // Initial postion of ball and paddle
     createBricks(); // Create and display bricks
-    generateLives(); // Print lives on the screen
+    generateScoreboard();
+    generateLives();
 
     // Event that catches the movement of the paddle
     document.addEventListener("keydown", (e)=>{
@@ -150,7 +111,7 @@ function initialPosition(){
 
 // Function that creates and displays the bricks on the screen
 function createBricks(){
-    for(let i=0; i<5; i++){
+    for(let i=0; i<brickColors.length; i++){
         for(let j=0; j<10; j++){
             let div = document.createElement("div");
             div.id = brickColors[i]+"Brick"+j;
@@ -158,7 +119,7 @@ function createBricks(){
             div.style.height = "13px";
             div.style.width = "48px";
             div.style.marginLeft = 50*j+"px";
-            div.style.marginTop = 100+15*i+"px";
+            div.style.marginTop = 150-15*i+"px";
             div.style.backgroundColor = brickColors[i];
 
             myBox.appendChild(div);
@@ -167,7 +128,7 @@ function createBricks(){
     }
 }
 
-// Small function that prints on screen the lives
+// Small function that prints on screen the lives and initial score
 function generateLives(){
     myLives.innerHTML = "";
 
@@ -178,6 +139,11 @@ function generateLives(){
         myLives.innerHTML += "♡";
 }
 
+function generateScoreboard(){
+    myScore.innerHTML = "Score: "+score;
+    myHighscore.innerHTML = "Highscore: "+highscore;
+}
+
 // Main game function that animates the ball's movement
 function animateGame(){
     gameInterval = setInterval(() => {
@@ -185,15 +151,6 @@ function animateGame(){
         positionXBall += speedX;
         myBall.style.marginTop = positionYBall+"px"; // Update position in Y axis
         myBall.style.marginLeft = positionXBall+"px"; // Update position in X axis  
-
-        // Variables with the edges of the ball
-        let ballRect = myBall.getBoundingClientRect();
-        let ballLeft = ballRect.left;
-        let ballRight = ballRect.right;
-        let ballBottom = ballRect.bottom;
-        let ballTop = ballRect.top;
-
-
 
         // If the ball collides with either side of the box, it bounces back
         // to the opposite side
@@ -245,16 +202,24 @@ function animateGame(){
 
         }
         
-        paddleBounce(ballTop, ballRight, ballLeft, ballBottom);
+        paddleBounce();
     }, 1);  
 }
 
-function paddleBounce(ballTop, ballRight, ballLeft, ballBottom){
+// Function that that manages the ball bouncing on the paddle
+function paddleBounce(){
     // Variables with the edges of the paddle
     let paddleRect = myPaddle.getBoundingClientRect();
     let paddleLeft = paddleRect.left;
     let paddleRight = paddleRect.right;
     let paddleTop = paddleRect.top;
+
+    // Variables with the edges of the ball
+    let ballRect = myBall.getBoundingClientRect();
+    let ballLeft = ballRect.left;
+    let ballRight = ballRect.right;
+    let ballBottom = ballRect.bottom;
+    let ballTop = ballRect.top;
 
     // Ball bounce on paddle
     if ((ballBottom >= paddleTop &&
@@ -360,13 +325,63 @@ function destroyBricks(ballTop, ballRight, ballLeft, ballBottom){
                         }
                     }
                     playAudio(2);
-                    e.remove();
+                    setScore(e.style.backgroundColor);
+                    if(e.style.backgroundColor != "golden") e.remove();
                     brickArray.splice(brickArray.indexOf(e), 1);
                     if(brickArray.length == 1) victory();
             } 
         }       
     });
 }
+
+function setScore(block){
+    switch(block){
+        case "white":
+            score+=50;
+            break;
+
+        case "orange":
+            score+=60;
+            break;
+
+        case "cyan":
+            score+=70;
+            break;
+
+        case "lime":
+            score+=80;
+            break;
+
+        case "red":
+            score+=90;
+            break;
+
+        case "blue":
+            score+=100;
+            break;
+
+        case "orchid":
+            score+=110;
+            break;
+
+        case "yellow":
+            score+=120;
+            break;
+    }
+
+    let num = Math.floor(score / 2000);
+    
+    if(num != extraLives){
+        lives++
+        extraLives = num;
+        playAudio(7);
+    }
+    
+    generateLives();
+    myScore.innerHTML = "Score: "+score;
+
+}
+
 
 function playAudio(e) {
     let sound = "sounds/"+e+".mp3";
@@ -444,8 +459,11 @@ function lose(){
 function resetGame(){
     startAnimation = true;
     lives = 5;
+    highscore = score;
+    score = 0;
     lostLives = false;
     generateLives();
+    generateScoreboard();
 
     brickArray.forEach(e => {
         e.remove();
